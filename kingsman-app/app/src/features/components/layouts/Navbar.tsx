@@ -1,13 +1,12 @@
-"use server";
-
-import Image from "next/image";
 import Link from "next/link";
 
 import prisma from "@/lib/prisma";
 
 import { auth } from "../../auth/config/auth";
-import { SignInButton, SignOutButton } from "../ui/AuthButton";
+import { SignInButton } from "../ui/AuthButton";
+import AccountMenu from "./AccountMenu";
 import MobileMenu from "./MobileMenu";
+import NavLink from "./NavLink";
 
 const Navbar = async () => {
   let cartCount = 0;
@@ -29,94 +28,66 @@ const Navbar = async () => {
   }
 
   return (
-    <header className="sticky top-0 z-50 border-b border-neutral-200 bg-white/90 backdrop-blur">
-      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6">
-        {/* Logo */}
-        <Link href="/">
-          <h1 className="text-lg font-light uppercase tracking-[0.3em] transition hover:opacity-70 sm:text-2xl">
-            Kingsman Co.
-          </h1>
-        </Link>
+    <header className="sticky top-0 z-50 border-b border-hairline bg-paper/85 backdrop-blur-md supports-backdrop-filter:bg-paper/70">
+      <div className="mx-auto grid h-16 max-w-400 grid-cols-[1fr_auto_1fr] items-center px-5 md:px-10">
+        {/* Left — navigation */}
+        <div className="flex items-center">
+          <MobileMenu session={session} cartCount={cartCount} />
 
-        {/* ================= Desktop Navigation ================= */}
-        <nav className="hidden items-center gap-10 text-sm uppercase tracking-[0.18em] md:flex">
-          <Link href="/" className="transition hover:text-neutral-500">
-            Home
-          </Link>
-
-          <Link href="/products" className="transition hover:text-neutral-500">
-            Shop
-          </Link>
-
-          <Link href="/contact" className="transition hover:text-neutral-500">
-            Contact
-          </Link>
-
-          {session && (
-            <Link href="/orders" className="transition hover:text-neutral-500">
-              Orders
-            </Link>
-          )}
-        </nav>
-
-        {/* ================= Desktop Right Side ================= */}
-        <div className="hidden items-center gap-5 md:flex">
-          {session ? (
-            <>
-              <Link
-                href="/cart"
-                className="relative transition hover:opacity-70"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="h-6 w-6"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth={1.5}
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M2.25 3h1.386a1.5 1.5 0 011.465 1.175l.716 3.221m0 0L7.5 15.75A1.5 1.5 0 008.965 17h8.535a1.5 1.5 0 001.465-1.175l1.785-8.029H5.817zM9 21a.75.75 0 100-1.5A.75.75 0 009 21zm9 0a.75.75 0 100-1.5.75.75 0 000 1.5z"
-                  />
-                </svg>
-
-                {cartCount > 0 && (
-                  <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-black text-[10px] text-white">
-                    {cartCount}
-                  </span>
-                )}
-              </Link>
-
-              <div className="flex items-center gap-3">
-                <Image
-                  src={session?.user?.image ?? "/default-avatar.png"}
-                  alt={session?.user?.name ?? "User"}
-                  width={36}
-                  height={36}
-                  className="rounded-full"
-                />
-
-                <div className="flex flex-col">
-                  <span className="text-xs uppercase tracking-[0.15em] text-neutral-500">
-                    Welcome
-                  </span>
-
-                  <span className="text-sm">{session?.user?.name}</span>
-                </div>
-              </div>
-
-              <SignOutButton />
-            </>
-          ) : (
-            <SignInButton />
-          )}
+          <nav
+            aria-label="Primary"
+            className="hidden items-center gap-9 md:flex"
+          >
+            <NavLink href="/products">Shop</NavLink>
+            <NavLink href="/contact">Contact</NavLink>
+            {session && <NavLink href="/orders">Orders</NavLink>}
+          </nav>
         </div>
 
-        {/* ================= Mobile Only ================= */}
-        <div className="md:hidden">
-          <MobileMenu session={session} cartCount={cartCount} />
+        {/* Center — wordmark */}
+        <Link
+          href="/"
+          aria-label="Kingsman Co. — home"
+          className="flex items-baseline gap-1.5 transition-opacity hover:opacity-70"
+        >
+          <span className="font-display text-[1.6rem] font-normal leading-none tracking-[-0.01em] sm:text-[1.85rem]">
+            Kingsman
+          </span>
+          <span className="font-display text-base italic leading-none text-stone sm:text-lg">
+            Co.
+          </span>
+        </Link>
+
+        {/* Right — account & bag */}
+        <div className="flex items-center justify-end gap-7">
+          <div className="hidden md:block">
+            {session ? (
+              <AccountMenu
+                name={session.user?.name}
+                email={session.user?.email}
+                image={session.user?.image}
+              />
+            ) : (
+              <SignInButton />
+            )}
+          </div>
+
+          {session ? (
+            <Link
+              href="/cart"
+              className="eyebrow group flex items-center gap-1.5"
+              aria-label={`Bag, ${cartCount} items`}
+            >
+              <span className="link-underline pb-0.5">Bag</span>
+              <span className="tabular grid h-5 min-w-5 place-items-center rounded-full bg-ink px-1.5 text-[10px] tracking-normal text-paper transition-colors group-hover:bg-oxblood">
+                {cartCount}
+              </span>
+            </Link>
+          ) : (
+            <div className="md:hidden">
+              <SignInButton />
+            </div>
+          )}
         </div>
       </div>
     </header>

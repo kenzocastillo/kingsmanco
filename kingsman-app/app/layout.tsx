@@ -1,15 +1,35 @@
-import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Cormorant_Garamond, Inter } from "next/font/google";
 import Navbar from "./src/features/components/layouts/Navbar";
+import Footer from "./src/features/components/layouts/Footer";
 import "./globals.css";
 import Providers from "./src/providers/SessionProvider";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+const cormorant = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: ["300", "400", "500"],
+  style: ["normal", "italic"],
+  variable: "--font-cormorant",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
-  title: "Kingsman Co.",
+  title: {
+    default: "Kingsman Co. — Tailoring for the considered man",
+    template: "%s — Kingsman Co.",
+  },
   description:
-    "Kingsman Co. — A full-stack e-commerce platform built with Next.js 14, TypeScript, Prisma ORM, PostgreSQL, and Tailwind CSS.",
+    "Kingsman Co. makes suits and tailoring cut close, built slow and meant to be worn for a decade.",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#f1ede6",
 };
 
 export default function RootLayout({
@@ -18,12 +38,20 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${inter.variable} ${cormorant.variable}`}
+    >
       <body
-        className={`${inter.variable} suppressHydrationWarning  antialiased m-0 p-0`}
+        id="top"
+        className="m-0 p-0 antialiased"
       >
         <Navbar />
-        <Providers>{children}</Providers>
+        <Providers>
+          <main>{children}</main>
+        </Providers>
+        <Footer />
       </body>
     </html>
   );

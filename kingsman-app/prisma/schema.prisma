@@ -49,6 +49,7 @@ model Order {
   orderItems OrderItem[]
 }
 
+
 model OrderItem {
   id        String  @id @default(cuid())
   productId String

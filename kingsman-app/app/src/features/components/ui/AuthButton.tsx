@@ -2,18 +2,29 @@
 
 import { signIn, signOut } from "next-auth/react";
 
-export const SignInButton = () => {
+type AuthButtonProps = {
+  className?: string;
+  label?: string;
+};
+
+export const SignInButton = ({
+  className = "eyebrow link-underline cursor-pointer pb-0.5",
+  label = "Sign in",
+}: AuthButtonProps) => {
   return (
-    <button className="hover:cursor-pointer" onClick={() => signIn("google")}>
-      Sign In
+    <button className={className} onClick={() => signIn("google")}>
+      {label}
     </button>
   );
 };
 
-export const SignOutButton = () => {
+export const SignOutButton = ({
+  className = "eyebrow link-underline cursor-pointer pb-0.5",
+  label = "Sign out",
+}: AuthButtonProps) => {
   return (
-    <button className="hover:cursor-pointer" onClick={() => signOut()}>
-      Sign Out
+    <button className={className} onClick={() => signOut()}>
+      {label}
     </button>
   );
 };
